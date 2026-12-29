@@ -54,3 +54,4 @@ android/key.properties
 *.p12
 *.mobileprovision
 *.provisionprofile
+/android/build/
