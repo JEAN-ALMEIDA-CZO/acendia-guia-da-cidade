@@ -3,7 +3,7 @@ name: Conferir e compilar
 
 on:
   push:
-    branches: ['**']
+    branches: [ipad]
   pull_request:
   workflow_dispatch:
 
