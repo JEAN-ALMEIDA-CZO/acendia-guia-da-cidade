@@ -69,7 +69,7 @@ a **variável** (aba Variables, não Secrets) `APPSTORE_ID` com esse número. As
 
 Os textos, a categoria, as respostas de privacidade e a nota para o revisor estão em `loja/textos-das-lojas.md`.
 Faltam as capturas de tela, tiradas do app aberto (Itapema é a cidade com loja de verdade), e uma **conta de teste para a revisão**:
-crie no guia (acendia.com.br/central/cliente?a=criar) uma conta só para isso e escreva o e-mail e a senha nos campos de acesso de demonstração
+crie no guia (app.acendia.com.br/conta?a=criar) uma conta só para isso e escreva o e-mail e a senha nos campos de acesso de demonstração
 do App Store Connect e do Play Console (App content › Acesso ao app). O link para excluir a conta, pedido pelo Google Play, também está lá.
 
 ## 6. Forçar atualização

@@ -80,7 +80,7 @@ Com a conta (opcional), o servidor da Acendia guarda nome, e-mail, telefone se a
   - **Atividade no app › Outras ações do usuário** (lojas favoritas na conta): coletado, **não compartilhado**, **opcional: sim**, finalidade **Funcionalidade do app**.
   - Localização: **não coletada** (é usada só no aparelho). Todo o resto: não coletado.
   - Dados criptografados em trânsito: **sim**. A pessoa pode pedir a exclusão: **sim**.
-  - **Link para excluir a conta** (pedido pelo Google Play): `https://acendia.com.br/central/cliente?a=excluir` (pede para entrar e mostra o "Excluir minha conta"). No app: Conta › Excluir minha conta.
+  - **Link para excluir a conta** (pedido pelo Google Play): `https://app.acendia.com.br/conta?a=excluir` (pede para entrar e abre o "Excluir minha conta"). No app: Conta › Excluir minha conta.
 - App Store, Privacidade do app:
   - **Informações de contato › Nome, E-mail, Telefone**: **vinculados à identidade**, **não usados para rastreamento**, finalidade **Funcionalidade do app**.
   - **Dados de uso › Interação com o produto**: **não vinculado à identidade**, **não usado para rastreamento**, finalidade **Análise**.
