@@ -4,6 +4,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../art/cenas.g.dart';
+import '../art/scene.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../state.dart';
@@ -265,31 +268,38 @@ class Section extends StatelessWidget {
 
 /// Tela vazia ou com erro: desenho em cima, texto no meio, ação embaixo.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.title, this.text, this.action, this.onAction, this.art});
+  const EmptyState({super.key, required this.title, this.text, this.action, this.onAction, this.art, this.scene, this.sceneState});
   final String title;
   final String? text;
   final String? action;
   final VoidCallback? onAction;
   final Widget? art;
+  final SceneDef? scene;
+  final Set<String>? sceneState;
   @override
   Widget build(BuildContext context) {
+    // sem desenho próprio: erro vira o balcão com o motivo (tomada solta sem internet, recado no resto); vazio vira o quadro de chaves
+    final err = action == 'Tentar de novo';
+    final off = '${text ?? ''} $title'.contains('internet') || (text ?? '').contains('conexão');
+    final sc = scene ?? (err ? axEntrar : czLojas);
+    final stt = sceneState ?? (err ? {'oops', off ? 'er:rede' : 'er:outro'} : const <String>{});
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 40),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 380),
+          constraints: const BoxConstraints(maxWidth: 420),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              art ?? const AcendiaMark(size: 72),
-              const SizedBox(height: 20),
-              Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+              art ?? ConstrainedBox(constraints: BoxConstraints(maxWidth: sc.w > sc.h ? 380 : 230), child: SceneView(sc, state: stt, crop: sc.h > sc.w ? const Rect.fromLTRB(0, 112, 520, 560) : null)),
+              const SizedBox(height: 18),
+              Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
               if (text != null) ...[
                 const SizedBox(height: 8),
                 Text(
                   text!,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.45),
                 ),
               ],
               if (action != null) ...[const SizedBox(height: 20), FilledButton(onPressed: onAction, child: Text(action!))],

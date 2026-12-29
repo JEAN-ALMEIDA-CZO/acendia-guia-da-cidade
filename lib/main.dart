@@ -4,15 +4,17 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'account.dart';
 import 'api.dart';
+import 'screens/account_screen.dart';
 import 'screens/favorites_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/map_screen.dart';
-import 'screens/more_screen.dart';
 import 'screens/offers_screen.dart';
 import 'screens/onboarding.dart';
 import 'state.dart';
 import 'theme.dart';
+import 'widgets/brand.dart';
 import 'widgets/common.dart';
 
 /// Endereços das lojas de app para o aviso de versão nova (o id da App Store entra depois da primeira publicação).
@@ -22,6 +24,7 @@ const playUrl = 'https://play.google.com/store/apps/details?id=br.com.acendia.gu
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppState.i.load();
+  await Account.i.load();
   runApp(const GuiaApp());
 }
 
@@ -59,7 +62,7 @@ class _RootState extends State<Root> {
   }
 }
 
-/// Abas: Início, Ofertas, Mapa, Favoritas e Mais. Barra embaixo no celular; trilho ao lado no tablet e no Mac.
+/// Abas: Início, Ofertas, Mapa, Favoritas e Conta. Menu próprio embaixo no celular; trilho ao lado no tablet e no Mac.
 class Shell extends StatefulWidget {
   const Shell({super.key});
   @override
@@ -95,20 +98,20 @@ class _ShellState extends State<Shell> {
     }
   }
 
-  static const _dest = [
-    (Icons.storefront_outlined, Icons.storefront_rounded, 'Início'),
-    (Icons.local_offer_outlined, Icons.local_offer_rounded, 'Ofertas'),
-    (Icons.map_outlined, Icons.map_rounded, 'Mapa'),
-    (Icons.favorite_border_rounded, Icons.favorite_rounded, 'Favoritas'),
-    (Icons.menu_rounded, Icons.menu_rounded, 'Mais'),
-  ];
+  List<NavItem> get _items => [
+        const NavItem('home', 'Início'),
+        const NavItem('cupom', 'Ofertas'),
+        const NavItem('map', 'Mapa'),
+        const NavItem('heart', 'Favoritas'),
+        NavItem('user', 'Conta', badge: Account.i.unread),
+      ];
 
   Widget _page(int k) => switch (k) {
-    0 => HomeScreen(onOffers: () => _go(1)),
+    0 => HomeScreen(onOffers: () => _go(1), onAccount: () => _go(4)),
     1 => const OffersScreen(),
     2 => const MapScreen(),
     3 => const FavoritesScreen(),
-    _ => const MoreScreen(),
+    _ => const AccountScreen(),
   };
 
   @override
@@ -143,45 +146,12 @@ class _ShellState extends State<Shell> {
           await SystemNavigator.pop();
         }
       },
-      child: wide
-          ? Scaffold(
-              body: Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: _tab,
-                    onDestinationSelected: _go,
-                    labelType: NavigationRailLabelType.all,
-                    leading: const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: AcendiaMark(size: 36, animate: false)),
-                    destinations: [
-                      for (final d in _dest)
-                        NavigationRailDestination(
-                          icon: Icon(d.$1),
-                          selectedIcon: Icon(d.$2, color: Ac.brasa),
-                          label: Text(d.$3),
-                        ),
-                    ],
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: body),
-                ],
-              ),
-            )
-          : Scaffold(
-              body: body,
-              bottomNavigationBar: NavigationBar(
-                selectedIndex: _tab,
-                onDestinationSelected: _go,
-                height: 66,
-                destinations: [
-                  for (final d in _dest)
-                    NavigationDestination(
-                      icon: Icon(d.$1),
-                      selectedIcon: Icon(d.$2, color: Ac.brasa),
-                      label: d.$3,
-                    ),
-                ],
-              ),
-            ),
+      child: ListenableBuilder(
+        listenable: Account.i,
+        builder: (context, _) => wide
+            ? Scaffold(body: Row(children: [AcRail(index: _tab, items: _items, onTap: _go), Expanded(child: body)]))
+            : Scaffold(body: body, bottomNavigationBar: AcNavBar(index: _tab, items: _items, onTap: _go)),
+      ),
     );
   }
 }

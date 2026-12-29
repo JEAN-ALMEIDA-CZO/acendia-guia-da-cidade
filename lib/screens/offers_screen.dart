@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../art/cenas.g.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/cards.dart';
@@ -110,7 +111,7 @@ class _OffersScreenState extends State<OffersScreen> {
                   ? ListView(
                       children: const [
                         EmptyState(
-                          art: Icon(Icons.confirmation_number_outlined, size: 64, color: Ac.chama),
+                          scene: czVitrine,
                           title: 'Nenhuma oferta valendo agora',
                           text: 'Quando uma loja baixar um preço ou soltar um cupom, ele aparece aqui. Salve suas lojas nas favoritas para achar mais rápido.',
                         ),

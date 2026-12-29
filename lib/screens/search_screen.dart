@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../art/cenas.g.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/cards.dart';
@@ -116,7 +117,7 @@ class _SearchScreenState extends State<SearchScreen> {
               },
             )
           : none
-          ? EmptyState(title: 'Nada com "$_ran"', text: 'Tente outra palavra, o nome da loja ou o que ela vende (ex.: ração, vela, café).')
+          ? EmptyState(scene: axEsqueci, sceneState: const {}, title: 'Nada com "$_ran"', text: 'Tente outra palavra, o nome da loja ou o que ela vende (ex.: ração, vela, café).')
           : CustomScrollView(
               slivers: [
                 if (_stores.isNotEmpty) ...[
@@ -182,7 +183,7 @@ class _Recent extends StatelessWidget {
       builder: (context, _) {
         final r = AppState.i.recent;
         if (r.isEmpty) {
-          return const EmptyState(title: 'O que você procura?', text: 'Busque pelo nome da loja, por um produto ou por um código de cupom.');
+          return const EmptyState(scene: axEntrar, sceneState: {}, title: 'O que você procura?', text: 'Busque pelo nome da loja, por um produto ou por um código de cupom.');
         }
         return ListView(
           children: [

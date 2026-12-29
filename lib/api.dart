@@ -66,6 +66,37 @@ class Api {
     }
   }
 
+  /// Conta Acendia (POST a=conta). Devolve o corpo ou lança [AccountError] com o motivo (senha, espera, acesso, codigo,
+  /// vencido, dados, existe, sessao, rede) para a tela trocar o desenho do balcão.
+  Future<Map<String, dynamic>> account(String op, {Map<String, dynamic> body = const {}, String? token}) async {
+    http.Response r;
+    try {
+      r = await _client
+          .post(
+            uri('conta'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'User-Agent': ua,
+              if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({'op': op, ...body}),
+          )
+          .timeout(const Duration(seconds: 20));
+    } catch (_) {
+      throw AccountError('rede', 'Sem conexão. Confira a internet e tente de novo.');
+    }
+    Map<String, dynamic> d = {};
+    try {
+      d = (jsonDecode(utf8.decode(r.bodyBytes)) as Map).cast<String, dynamic>();
+    } catch (_) {}
+    if (r.statusCode == 200 && d['ok'] == true) {
+      appMin = (d['app_min'] ?? appMin).toString();
+      return d;
+    }
+    throw AccountError((d['erro'] ?? (r.statusCode >= 500 ? 'outro' : 'dados')).toString(), (d['msg'] ?? 'Não deu certo agora. Tente de novo em instantes.').toString());
+  }
+
   /// Conta um toque num botão da loja para o relatório do guia (sem nada sobre quem tocou).
   void click(String store, String kind) {
     unawaited(
@@ -83,6 +114,14 @@ class ApiResult {
   final bool stale;
   final DateTime? savedAt;
   List<Map<String, dynamic>> list(String k) => ((data[k] as List?) ?? const []).map((e) => (e as Map).cast<String, dynamic>()).toList();
+}
+
+class AccountError implements Exception {
+  AccountError(this.kind, this.message);
+  final String kind;
+  final String message;
+  @override
+  String toString() => message;
 }
 
 class ApiError implements Exception {

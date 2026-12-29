@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'account.dart';
 import 'api.dart';
 
 /// O que o app guarda no aparelho: cidade escolhida, lojas favoritas (com o cartão, para abrir sem internet),
@@ -48,9 +49,21 @@ class AppState extends ChangeNotifier {
 
   Future<void> toggleFav(Map<String, dynamic> store) async {
     final slug = store['slug'] as String;
-    if (favs.remove(slug) == null) {
+    final on = favs.remove(slug) == null;
+    if (on) {
       favs[slug] = Map.of(store)..removeWhere((k, _) => !_cardKeys.contains(k));
     }
+    Account.i.syncFav(slug, on);
+    await (await Api.i.prefs).setString('favs', jsonEncode(favs));
+    notifyListeners();
+  }
+
+  /// Favoritas vindas da conta: passam a ser as do aparelho (as que sumiram do guia ficam fora).
+  Future<void> mergeFavs(List<Map<String, dynamic>> cards, Set<String> slugs) async {
+    for (final c in cards) {
+      favs[c['slug'] as String] = Map.of(c)..removeWhere((k, _) => !_cardKeys.contains(k));
+    }
+    favs.removeWhere((k, _) => !slugs.contains(k) && cards.every((c) => c['slug'] != k));
     await (await Api.i.prefs).setString('favs', jsonEncode(favs));
     notifyListeners();
   }

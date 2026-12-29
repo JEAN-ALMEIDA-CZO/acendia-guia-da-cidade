@@ -34,10 +34,11 @@ O que dá para fazer:
 • Reservar uma peça e buscar no mesmo dia nas lojas que separam para você.
 • Ver as lojas no mapa e as mais perto de você.
 • Chamar a loja no WhatsApp ou abrir o caminho no mapa com um toque.
-• Salvar as favoritas, que abrem até sem internet.
+• Salvar as favoritas, que abrem até sem internet e, com a conta Acendia, vão junto para qualquer aparelho.
+• Receber no app os cupons das suas lojas favoritas e as respostas das lojas.
 • Buscar por loja, produto ou código de cupom.
 
-Sem cadastro e sem senha. A cidade, as favoritas e as buscas ficam só no seu aparelho. A localização é opcional e serve só para achar a cidade e as lojas mais perto.
+A conta é opcional: dá para usar tudo sem cadastro, e aí a cidade, as favoritas e as buscas ficam só no seu aparelho. Com a conta Acendia, a mesma do site e das lojas da plataforma, as favoritas e os avisos vão junto. A conta pode ser excluída no próprio app. A localização é opcional e serve só para achar a cidade e as lojas mais perto.
 
 Tem uma loja? Abra a vitrine na Acendia (acendia.com.br) e ela aparece aqui para quem mora perto.
 
@@ -47,7 +48,7 @@ lojas,bairro,comércio local,ofertas,cupom,vitrine,perto de mim,Itapema,Balneár
 
 ## Novidades desta versão
 
-Primeira versão: as lojas da cidade com a vitrine aberta, ofertas e cupons, mapa, favoritas que abrem sem internet e reserva para buscar no mesmo dia.
+Primeira versão: as lojas da cidade com a vitrine aberta, a rua de cada cidade com as fachadas das lojas, ofertas e cupons, mapa, reserva para buscar no mesmo dia e a conta Acendia, que leva as favoritas e os avisos das lojas para qualquer aparelho.
 
 ## Categoria
 
@@ -70,16 +71,26 @@ Observação: o app abre o site das lojas num navegador. Na App Store, marque "A
 
 ## Segurança dos dados (Google Play) e Privacidade do app (App Store)
 
-O app não pede cadastro, não guarda nada sobre a pessoa no servidor e não rastreia. A única coisa que sai do aparelho é a soma de toques nos botões das lojas ("Ir para a loja", "WhatsApp", "Como chegar", produto e oferta), por loja e por dia, sem identificador de quem tocou. Por honestidade, declare essa soma:
+O app não rastreia e não tem anúncio. Sem conta, a única coisa que sai do aparelho é a soma de toques nos botões das lojas ("Ir para a loja", "WhatsApp", "Como chegar", produto e oferta), por loja e por dia, sem identificador de quem tocou.
+Com a conta (opcional), o servidor da Acendia guarda nome, e-mail, telefone se a pessoa preencher, e as lojas favoritas. Declare assim:
 
-- Google Play, Segurança dos dados: **Atividade no app › Interações no app**: coletado, **não compartilhado**, **processado de forma temporária: não**, **opcional: não**, finalidade **Análise**. Todo o resto: não coletado. Localização: **não coletada** (é usada só no aparelho).
-- Google Play: dados criptografados em trânsito **sim**; a pessoa pode pedir exclusão: **não se aplica** (não há conta).
-- App Store, Privacidade do app: **Dados de uso › Interação com o produto**, **não vinculado à identidade**, **não usado para rastreamento**, finalidade **Análise**. Todo o resto: não coletado.
-- App Store, "Este app rastreia?": **Não**.
+- Google Play, Segurança dos dados:
+  - **Informações pessoais › Nome**, **Endereço de e-mail** e **Número de telefone**: coletados, **não compartilhados**, **opcional: sim**, finalidade **Gerenciamento da conta** e **Funcionalidade do app**.
+  - **Atividade no app › Interações no app**: coletado, **não compartilhado**, **opcional: não**, finalidade **Análise** (a soma de toques, sem identificar a pessoa).
+  - **Atividade no app › Outras ações do usuário** (lojas favoritas na conta): coletado, **não compartilhado**, **opcional: sim**, finalidade **Funcionalidade do app**.
+  - Localização: **não coletada** (é usada só no aparelho). Todo o resto: não coletado.
+  - Dados criptografados em trânsito: **sim**. A pessoa pode pedir a exclusão: **sim**.
+  - **Link para excluir a conta** (pedido pelo Google Play): `https://acendia.com.br/central/cliente?a=excluir` (pede para entrar e mostra o "Excluir minha conta"). No app: Conta › Excluir minha conta.
+- App Store, Privacidade do app:
+  - **Informações de contato › Nome, E-mail, Telefone**: **vinculados à identidade**, **não usados para rastreamento**, finalidade **Funcionalidade do app**.
+  - **Dados de uso › Interação com o produto**: **não vinculado à identidade**, **não usado para rastreamento**, finalidade **Análise**.
+  - Todo o resto: não coletado. "Este app rastreia?": **Não**.
+- A Apple exige excluir a conta dentro do app (diretriz 5.1.1(v)): está em Conta › Excluir minha conta, pede a senha e apaga na hora.
 
 ## Nota para quem revisa (App Store e Google Play)
 
-O app não tem login. Ele lista as lojas que usam a plataforma Acendia, com dados públicos da vitrine de cada uma. "Ir para a loja" e os produtos abrem o site da loja num navegador dentro do app, onde a compra acontece com a própria loja (bens físicos, fora do app). Para testar: escolha Itapema/SC na primeira tela.
+O app lista as lojas que usam a plataforma Acendia, com dados públicos da vitrine de cada uma. "Ir para a loja" e os produtos abrem o site da loja num navegador dentro do app, onde a compra acontece com a própria loja (bens físicos, fora do app). Para testar: escolha Itapema/SC na primeira tela.
+A conta é opcional (aba Conta). Conta de teste para a revisão: **[criar antes de enviar, ex.: revisao@acendia.com.br, com senha só para a revisão]**. Para excluir: Conta › Excluir minha conta.
 
 ## Imagens
 

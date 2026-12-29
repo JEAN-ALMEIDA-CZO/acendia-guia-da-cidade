@@ -1,18 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter/services.dart';
+
+import '../account.dart';
 import '../api.dart';
+import '../art/street.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../widgets/brand.dart';
 import '../widgets/cards.dart';
 import '../widgets/common.dart';
+import 'account_screen.dart';
+import 'auth_screen.dart';
 import 'city_picker.dart';
 import 'search_screen.dart';
 import 'stores_screen.dart';
 import 'today_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.onOffers});
+  const HomeScreen({super.key, required this.onOffers, required this.onAccount});
   final VoidCallback onOffers;
+  final VoidCallback onAccount;
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -57,74 +65,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final st = AppState.i;
-    final place = st.city.isEmpty ? 'Todas as cidades' : st.cityName;
     return Scaffold(
       body: RefreshIndicator(
         color: Ac.brasa,
         onRefresh: () => _load(fresh: true),
         child: CustomScrollView(
           slivers: [
-            SliverAppBar(
-              pinned: true,
-              toolbarHeight: 64,
-              titleSpacing: 20,
-              title: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => pickCity(context),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Lojas em',
-                        style: TextStyle(fontFamily: Ac.text, fontSize: 12.5, color: cs.onSurfaceVariant, fontWeight: FontWeight.w500),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(child: Text(place, overflow: TextOverflow.ellipsis)),
-                          const Icon(Icons.expand_more_rounded, size: 22),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: [
-                if (MediaQuery.sizeOf(context).width < 840) const Padding(padding: EdgeInsets.only(right: 16), child: AcendiaMark(size: 30, animate: false)),
-              ],
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                child: Hero(
-                  tag: 'busca',
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchScreen())),
-                      child: Container(
-                        height: 52,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(color: cs.surfaceContainerHighest.withValues(alpha: .7), borderRadius: BorderRadius.circular(16)),
-                        child: Row(
-                          children: [
-                            Icon(Icons.search_rounded, color: cs.onSurfaceVariant),
-                            const SizedBox(width: 10),
-                            Text('Loja, produto ou cupom', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 15.5)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            SliverToBoxAdapter(child: _HomeTop(r: _r, onAccount: widget.onAccount)),
             if (_r?.stale == true)
               SliverToBoxAdapter(
                 child: Padding(
@@ -324,6 +271,143 @@ class _TodayBanner extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+/// Topo do início: o logo, a saudação da hora, a busca e a rua com as lojas da cidade (céu de dia, de tarde ou de noite).
+class _HomeTop extends StatelessWidget {
+  const _HomeTop({required this.r, required this.onAccount});
+  final ApiResult? r;
+  final VoidCallback onAccount;
+
+  @override
+  Widget build(BuildContext context) {
+    final period = streetPeriod();
+    final night = period == 'noite';
+    final c = StreetColors.of(period);
+    final ink = night ? Colors.white : Ac.carvao;
+    final ink2 = night ? const Color(0xFFCFC6BD) : const Color(0xFF5F5048);
+    final st = AppState.i;
+    final stores = r?.list('stores') ?? const <Map<String, dynamic>>[];
+    final open = stores.where((s) => (s['open'] as Map?)?['state'] == 'open').length;
+    final n = (r?.data['stores_n'] as int?) ?? stores.length;
+    final h = DateTime.now().hour;
+    final hello = night ? 'Boa noite' : (h < 12 ? 'Bom dia' : 'Boa tarde');
+    final place = st.city.isEmpty ? 'todas as cidades' : st.cityName;
+    final sub = r == null
+        ? 'Abrindo a rua das lojas de $place.'
+        : (n == 0
+            ? 'A rua de $place ainda está esperando a primeira loja.'
+            : (open > 0 ? '$open ${open == 1 ? 'loja está' : 'lojas estão'} de porta aberta agora em $place.' : '$n ${n == 1 ? 'loja' : 'lojas'} de $place com a vitrine no guia.'));
+    final shops = [
+      for (final s in stores.take(10))
+        StreetShop(
+          slug: s['slug'] as String,
+          name: s['name'] as String,
+          mark: (st.segments[s['segment']]?['mark'] as String?) ?? 'M50 4C62 20 80 38 80 60C80 80 66 96 50 96C34 96 20 82 20 63C20 50 27 41 33 34C34 42 37 47 41 50C40 34 43 18 50 4Z',
+          color: Ac.hex(s['color'] as String?),
+          accent: Ac.hex(s['accent'] as String?, Ac.chama),
+          open: (s['open'] as Map?)?['state'] == 'open' || s['open'] == null,
+        ),
+    ];
+    final w = MediaQuery.sizeOf(context).width;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: night ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: ListenableBuilder(
+        listenable: Account.i,
+        builder: (context, _) {
+          final a = Account.i;
+          return ColoredBox(
+            color: c.sky1,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 10, 0),
+                  child: Row(children: [
+                    if (w < 840) AcWordmark(height: 24, light: night) else const SizedBox(height: 44),
+                    const Spacer(),
+                    TopIcon('search', tooltip: 'Buscar', color: ink, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchScreen()))),
+                    TopIcon('bell', tooltip: 'Avisos', color: ink, badge: a.unread, onTap: () async {
+                      if (!a.signedIn && !await openAuth(context, reason: 'Entre para ver os avisos das suas lojas: cupom novo das favoritas e respostas.')) return;
+                      if (context.mounted) Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NoticesScreen()));
+                    }),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Semantics(
+                        button: true,
+                        label: a.signedIn ? 'Minha conta' : 'Entrar',
+                        child: InkResponse(onTap: onAccount, radius: 24, child: Padding(padding: const EdgeInsets.all(4), child: Avatar(a.initials, size: 34))),
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => pickCity(context),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+                      decoration: BoxDecoration(color: night ? Colors.white.withValues(alpha: .1) : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: night ? Colors.white24 : const Color(0xFFEADFD6))),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        AcIcon('pin', size: 18, color: ink, mark: Ac.chama),
+                        const SizedBox(width: 6),
+                        Text(st.city.isEmpty ? 'Todas as cidades' : st.cityName, style: TextStyle(fontWeight: FontWeight.w600, color: ink)),
+                        Icon(Icons.expand_more_rounded, size: 20, color: ink),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(a.signedIn ? '$hello, ${a.first}.' : '$hello.',
+                      style: TextStyle(fontFamily: Ac.display, fontWeight: FontWeight.w600, fontSize: w < 380 ? 30 : 36, height: 1.02, letterSpacing: -1, color: ink)),
+                  const SizedBox(height: 6),
+                  Text(sub, style: TextStyle(fontSize: 15.5, height: 1.4, color: ink2)),
+                  const SizedBox(height: 16),
+                  Hero(
+                    tag: 'busca',
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchScreen())),
+                        child: Container(
+                          height: 54,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: night ? const Color(0xFF2A2522) : Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: night ? null : [BoxShadow(color: const Color(0xFF50240F).withValues(alpha: .08), blurRadius: 18, offset: const Offset(0, 6))],
+                          ),
+                          child: Row(children: [
+                            AcIcon('search', size: 22, color: ink2, mark: Ac.chama),
+                            const SizedBox(width: 10),
+                            Text('Loja, produto ou cupom', style: TextStyle(color: ink2, fontSize: 15.5)),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              StreetView(
+                shops: shops,
+                period: period,
+                height: w < 380 ? 214 : 244,
+                onTap: (s) {
+                  final m = stores.firstWhere((x) => x['slug'] == s.slug);
+                  openStore(context, m);
+                },
+              ),
+            ]),
+          );
+        },
       ),
     );
   }
